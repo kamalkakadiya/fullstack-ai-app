@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: ai_fullstack_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: ai_fullstack_backend
+    ports:
+      - "5000:5000"
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      DB_NAME: ai_fullstack
+      FRONTEND_ORIGIN: http://localhost:5173,http://localhost:8080
+      ALLOW_MEMORY_FALLBACK: "false"
+      PORT: "5000"
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:5000/api
+    container_name: ai_fullstack_frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
